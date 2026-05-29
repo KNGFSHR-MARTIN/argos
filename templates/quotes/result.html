@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Your quote · ARGOS{% endblock %}
+{% block content %}
+{% include "quotes/_telemetry.html" with stage="result" %}
+{% if quote.flow_variant != "price_first" %}{% include "quotes/_progress.html" %}{% endif %}
+<div class="card">
+  <h1>Your quote{% if quote.pet_name %} for {{ quote.pet_name }}{% endif %}</h1>
+  <p class="lead">{{ quote.cover_level.name }} —
+     {{ quote.cover_level.get_cover_type_display }}, £{{ quote.cover_level.vet_fee_limit }} vet-fee limit.</p>
+
+  <p class="price">£{{ quote.monthly_premium }}<small> / month</small></p>
+  <p class="helptext">or £{{ quote.annual_premium }} a year (includes IPT of £{{ quote.ipt_amount }}).</p>
+
+  {% if quote.min_applied %}
+  <div class="notice info">This price reflects our minimum premium.</div>
+  {% endif %}
+  {% if quote.pre_existing %}
+  <div class="notice warn">
+    You told us {{ quote.pet_name|default:"your pet" }} has seen a vet for an illness or injury.
+    Pre-existing conditions are not covered — check the policy wording before you buy.
+  </div>
+  {% endif %}
+
+  <table class="summary">
+    <tr><td>Pet</td><td>{{ quote.get_animal_display }} · {{ quote.breed }}</td></tr>
+    <tr><td>Cover level</td><td>{{ quote.cover_level.name }}</td></tr>
+    <tr><td>Annual vet-fee limit</td><td>£{{ quote.cover_level.vet_fee_limit }}</td></tr>
+    <tr><td>Compulsory excess</td><td>£{{ quote.compulsory_excess }}</td></tr>
+    <tr><td>Voluntary excess (co-pay)</td>
+        <td>{% if quote.voluntary_copay %}20%{% else %}0%{% endif %}</td></tr>
+    <tr><td>Start date</td><td>{{ quote.start_date }}</td></tr>
+  </table>
+
+  <div class="notice info">
+    Your quote reference is <span class="ref">{{ quote.reference }}</span>.
+    {% if quote.expires_at %}It's valid until {{ quote.expires_at|date:"j M Y" }}.{% endif %}
+    Saved automatically — retrieve it any time with your reference and email.
+  </div>
+
+  <details>
+    <summary>See how this price was calculated</summary>
+    <table class="summary">
+      {% for s in quote.breakdown %}
+      <tr>
+        <td>{{ s.label }}{% if s.lookup %} <span class="helptext">({{ s.lookup }})</span>{% endif %}</td>
+        <td>{% if s.relativity %}×{{ s.relativity|floatformat:4 }}{% elif s.running_total %}£{{ s.running_total }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <p class="helptext">Priced on rate set {{ quote.rate_set.version }}.</p>
+  </details>
+
+  <div class="actions">
+    {% if quote.flow_variant == "price_first" %}
+      <a class="btn secondary" href="{% url 'quotes:quick' reference=quote.reference %}">Edit quote</a>
+      <a class="btn" href="{% url 'quotes:buy' reference=quote.reference %}">Buy this policy</a>
+    {% else %}
+      <a class="btn secondary" href="{% url 'quotes:cover' reference=quote.reference %}">Change cover</a>
+      <a class="btn" href="{% url 'quotes:buy' reference=quote.reference %}">Buy this policy</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

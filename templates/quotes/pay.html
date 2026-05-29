@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Payment · ARGOS{% endblock %}
+{% block content %}
+{% include "quotes/_telemetry.html" with stage="pay" %}
+<div class="card">
+  <h1>Set up your payment</h1>
+  <p class="lead">{{ quote.cover_level.name }} for {{ quote.pet_name|default:"your pet" }} —
+     <strong>£{{ quote.monthly_premium }}/month</strong>.</p>
+
+  {% if not configured %}
+    <div class="notice warn">
+      Card payments aren't connected yet. Your quote is saved as
+      <span class="ref">{{ quote.reference }}</span> — add Stripe test keys to enable payment.
+    </div>
+    <p><a class="btn secondary" href="{% url 'quotes:result' reference=quote.reference %}">Back to quote</a></p>
+
+  {% elif error %}
+    <div class="notice bad">We couldn't start payment: {{ error }}</div>
+    <p><a class="btn secondary" href="{% url 'quotes:buy' reference=quote.reference %}">Back</a></p>
+
+  {% elif pending %}
+    <div class="notice info">
+      Your payment hasn't completed yet. If you've just paid, give it a moment and refresh.
+    </div>
+    <p><a class="btn" href="{% url 'quotes:pay' reference=quote.reference %}">Try again</a></p>
+
+  {% else %}
+    <form id="payment-form" hx-boost="false">
+      <label>Your address</label>
+      <div id="address-element"></div>
+      <label style="margin-top:16px">Card details</label>
+      <div id="payment-element"></div>
+      <div id="payment-error" class="notice bad" style="display:none; margin-top:12px"></div>
+      <div class="actions" style="margin-top:16px">
+        <a class="btn secondary" href="{% url 'quotes:result' reference=quote.reference %}">Back</a>
+        <button class="btn" id="pay-button" type="submit">Pay £{{ quote.monthly_premium }}/month</button>
+      </div>
+    </form>
+    <script src="https://js.stripe.com/v3/"></script>
+    <script>
+      (function () {
+        var stripe = Stripe("{{ publishable_key }}");
+        var elements = stripe.elements({ clientSecret: "{{ client_secret }}" });
+        // Collect name + address once here (split name -> first/last; postcode
+        // prefilled from the quote so it isn't typed twice). The Payment Element
+        // then only collects the card.
+        elements.create("address", {
+          mode: "billing",
+          display: { name: "split" },
+          defaultValues: { address: { postal_code: "{{ quote.postcode }}", country: "GB" } }
+        }).mount("#address-element");
+        elements.create("payment", {
+          fields: { billingDetails: { name: "never", email: "never", address: "never" } }
+        }).mount("#payment-element");
+        var form = document.getElementById("payment-form");
+        var btn = document.getElementById("pay-button");
+        var err = document.getElementById("payment-error");
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          btn.disabled = true; err.style.display = "none";
+          stripe.confirmPayment({
+            elements: elements,
+            confirmParams: { return_url: "{{ return_url }}" }
+          }).then(function (result) {
+            if (result.error) {
+              err.textContent = result.error.message; err.style.display = "block";
+              btn.disabled = false;
+            }
+          });
+        });
+      })();
+    </script>
+  {% endif %}
+</div>
+{% endblock %}

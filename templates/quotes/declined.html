@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}We can't quote · ARGOS{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>We're sorry — we can't offer cover</h1>
+  <p class="lead">Based on your answers, we're unable to provide a quote at this time
+     for the following reason{{ quote.decline_reasons|length|pluralize }}:</p>
+  <div class="notice bad">
+    <ul style="margin:0; padding-left:18px">
+      {% for reason in quote.decline_reasons %}<li>{{ reason }}</li>{% endfor %}
+    </ul>
+  </div>
+  <p class="helptext">If you think this is a mistake, you can
+     <a href="{% url 'quotes:pet' reference=quote.reference %}">review your answers</a>
+     or <a href="{% url 'quotes:home' %}">start again</a>.</p>
+</div>
+{% endblock %}

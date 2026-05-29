@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}About your pet · ARGOS{% endblock %}
+{% block content %}
+{% include "quotes/_telemetry.html" with stage="pet" %}
+{% include "quotes/_progress.html" %}
+<div class="card">
+  <h1>{{ step_name }}</h1>
+  <p class="lead">Tell us about the pet you'd like to insure.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <div class="actions">
+      <a class="btn secondary" href="{% url 'quotes:home' %}">Cancel</a>
+      <button class="btn" type="submit">Continue</button>
+    </div>
+  </form>
+</div>
+<script>
+  // Repopulate the breed dropdown when the animal changes.
+  (function () {
+    function bind() {
+      var radios = document.querySelectorAll('input[name="animal"]');
+      var breed = document.getElementById('id_breed');
+      if (!radios.length || !breed) return;
+      radios.forEach(function (r) {
+        r.addEventListener('change', function () {
+          fetch('{% url "quotes:breed_options" %}?animal=' + encodeURIComponent(r.value))
+            .then(function (resp) { return resp.text(); })
+            .then(function (html) { breed.innerHTML = html; });
+        });
+      });
+    }
+    bind();
+    document.body.addEventListener('htmx:afterSwap', bind);
+  })();
+</script>
+{% endblock %}

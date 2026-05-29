@@ -1,0 +1,57 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Static / media files collected at runtime
+/staticfiles/
+/static/
+/media/
+
+# Commercial rate-card workbooks (kept out of git; supplied per environment)
+/ratecards/
+
+# Claude Code local (machine-specific) settings
+.claude/settings.local.json
+
+# Environment variables / secrets
+.env
+.env.*
+!.env.example
+
+# Migrations are usually committed; uncomment to ignore them instead
+# */migrations/*.py
+# !*/migrations/__init__.py
+
+# Coverage / test artifacts
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.tox/
+.cache/
+nosetests.xml
+coverage.xml
+
+# IDEs and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db

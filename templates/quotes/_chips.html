@@ -1,0 +1,6 @@
+<div>
+  <label>{{ field.label }}</label>
+  <div class="chips">{{ field }}</div>
+  {% if field.help_text %}<p class="helptext">{{ field.help_text }}</p>{% endif %}
+  {{ field.errors }}
+</div>

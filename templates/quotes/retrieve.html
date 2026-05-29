@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Retrieve a quote · ARGOS{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Retrieve your quote</h1>
+  <p class="lead">Enter your quote reference and the email you used.</p>
+  {% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <div class="actions">
+      <a class="btn secondary" href="{% url 'quotes:home' %}">Back</a>
+      <button class="btn" type="submit">Find my quote</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

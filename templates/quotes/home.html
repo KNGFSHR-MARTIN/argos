@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Lifetime pet insurance, priced in minutes</h1>
+  <p class="lead">Cover for your dog or cat with our lifetime vet-fee plans.
+     Get a quote in under two minutes — no payment needed to see your price.</p>
+  <p style="margin-top:24px">
+    <a class="btn" href="{% url 'quotes:start' %}">Get a quote</a>
+  </p>
+  <p class="helptext" style="margin-top:20px">
+    Already started? <a href="{% url 'quotes:retrieve' %}">Retrieve a saved quote</a>.
+  </p>
+</div>
+{% endblock %}

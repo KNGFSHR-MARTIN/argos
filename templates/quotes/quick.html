@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Get your price · ARGOS{% endblock %}
+{% block content %}
+{% include "quotes/_telemetry.html" %}
+<div class="card">
+  <h1>Get your price</h1>
+  <p class="lead">A few quick details and we'll show your price straight away —
+     no name or address needed yet.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "quotes/_field.html" with field=form.animal %}
+    {% include "quotes/_field.html" with field=form.gender %}
+    {% include "quotes/_field.html" with field=form.breed %}
+    <datalist id="breedlist"></datalist>
+    {% include "quotes/_chips.html" with field=form.pet_age_band %}
+    {% include "quotes/_field.html" with field=form.postcode %}
+    {% include "quotes/_chips.html" with field=form.owner_age_band %}
+    {% include "quotes/_field.html" with field=form.cover_level %}
+    {% include "quotes/_field.html" with field=form.neutered %}
+    {% include "quotes/_field.html" with field=form.voluntary_copay %}
+
+    <details>
+      <summary>Confirm a few details (we've assumed the usual answers)</summary>
+      <p class="helptext">These are pre-set to the most common answers — only change
+         anything that doesn't apply to you.</p>
+      {% include "quotes/_field.html" with field=form.start_date %}
+      {% include "quotes/_field.html" with field=form.is_owner %}
+      {% include "quotes/_field.html" with field=form.uk_resident %}
+      {% include "quotes/_field.html" with field=form.kept_at_address %}
+      {% include "quotes/_field.html" with field=form.used_for_trade %}
+      {% include "quotes/_field.html" with field=form.aggressive %}
+    </details>
+
+    <div class="actions">
+      <a class="btn secondary" href="{% url 'quotes:home' %}">Cancel</a>
+      <button class="btn" type="submit">See my price</button>
+    </div>
+  </form>
+</div>
+<script>
+  (function () {
+    function loadBreeds(animal) {
+      var list = document.getElementById('breedlist');
+      if (!animal || !list) return;
+      fetch('{% url "quotes:breed_options" %}?animal=' + encodeURIComponent(animal))
+        .then(function (r) { return r.text(); })
+        .then(function (html) { list.innerHTML = html; });
+    }
+    function bind() {
+      var radios = document.querySelectorAll('input[name="animal"]');
+      radios.forEach(function (r) {
+        r.addEventListener('change', function () { loadBreeds(r.value); });
+        if (r.checked) loadBreeds(r.value);
+      });
+    }
+    bind();
+    document.body.addEventListener('htmx:afterSettle', bind);
+  })();
+</script>
+{% endblock %}

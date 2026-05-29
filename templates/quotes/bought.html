@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Thanks · ARGOS{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>You're covered{% if quote.pet_name %}, {{ quote.pet_name }}{% endif %} 🎉</h1>
+  <p class="lead">Your monthly subscription is active. A confirmation has been set up
+     against your email.</p>
+  <div class="notice info">
+    Policy reference <span class="ref">{{ quote.reference }}</span> ·
+    £{{ quote.monthly_premium }}/month ({{ quote.cover_level.name }}, £{{ quote.cover_level.vet_fee_limit }} limit).
+  </div>
+  <p><a class="btn" href="{% url 'quotes:home' %}">Done</a></p>
+</div>
+{% endblock %}

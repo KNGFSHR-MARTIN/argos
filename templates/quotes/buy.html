@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Your details · ARGOS{% endblock %}
+{% block content %}
+{% include "quotes/_telemetry.html" %}
+<div class="card">
+  <h1>Almost there</h1>
+  <p class="lead">Your price is locked in at <strong>£{{ quote.monthly_premium }}/month</strong>.
+     Just a few details to set up the policy.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "quotes/_field.html" with field=form.pet_name %}
+    {% include "quotes/_field.html" with field=form.vaccinations_uptodate %}
+    {% include "quotes/_field.html" with field=form.pre_existing %}
+    {% include "quotes/_field.html" with field=form.email %}
+    {% include "quotes/_field.html" with field=form.phone %}
+    <p class="helptext">You'll enter your name and address on the next step, with payment.</p>
+
+    <div class="actions">
+      <a class="btn secondary" href="{% url 'quotes:result' reference=quote.reference %}">Back to quote</a>
+      <button class="btn" type="submit">Continue to payment</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

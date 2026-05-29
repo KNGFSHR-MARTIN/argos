@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Your cover · ARGOS{% endblock %}
+{% block content %}
+{% include "quotes/_telemetry.html" with stage="cover" %}
+{% include "quotes/_progress.html" %}
+<div class="card">
+  <h1>{{ step_name }}</h1>
+  <p class="lead">Choose your lifetime cover level and when you'd like to start.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <div class="actions">
+      <a class="btn secondary" href="{% url 'quotes:owner' reference=quote.reference %}">Back</a>
+      <button class="btn" type="submit">See my price</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
